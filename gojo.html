@@ -1,0 +1,957 @@
+
+<!DOCTYPE html>
+<html lang="fa" dir="rtl">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>دنیای انیمه ✨</title>
+<style>
+:root {
+  --bg: #050818;
+  --bg2: #0a1230;
+  --card: rgba(15, 25, 55, 0.75);
+  --text: #e8f4ff;
+  --muted: #8aa8c7;
+  --blue: #38bdf8;
+  --yellow: #fde047;
+  --cyan: #22d3ee;
+  --border: rgba(56, 189, 248, 0.35);
+}
+body.light {
+  --bg: #e8f4fc;
+  --bg2: #b8dcf7;
+  --card: rgba(255, 255, 255, 0.92);
+  --text: #0a1a2e;
+  --muted: #4a6b8a;
+  --blue: #0284c7;
+  --yellow: #d97706;
+  --cyan: #0891b2;
+  --border: rgba(56, 189, 248, 0.5);
+}
+* { margin:0; padding:0; box-sizing:border-box; font-family: Tahoma, sans-serif; }
+html { scroll-behavior: smooth; }
+body {
+  background: radial-gradient(circle at top, var(--bg2), var(--bg));
+  color: var(--text);
+  min-height: 100vh;
+  overflow-x: hidden;
+  line-height: 1.8;
+  transition: background .5s, color .5s;
+}
+#stars, #fxCanvas { position: fixed; inset: 0; z-index: 0; pointer-events: none; }
+#fxCanvas { z-index: 9999; }
+
+/* Scroll progress */
+#scrollBar {
+  position: fixed; top: 0; right: 0; height: 4px; width: 0%;
+  background: linear-gradient(90deg, var(--blue), var(--yellow), var(--cyan));
+  z-index: 200; box-shadow: 0 0 12px var(--cyan);
+}
+
+header {
+  position: sticky; top: 0; z-index: 100;
+  background: rgba(5, 8, 24, 0.88);
+  backdrop-filter: blur(14px);
+  border-bottom: 1px solid var(--border);
+  padding: 14px 22px;
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 10px;
+}
+body.light header { background: rgba(232, 244, 252, 0.88); }
+.logo {
+  font-size: 1.25rem; font-weight: bold;
+  background: linear-gradient(90deg, var(--blue), var(--yellow), var(--cyan));
+  -webkit-background-clip: text;
+  -webkit-text-fill-color: transparent;
+  background-clip: text;
+  filter: drop-shadow(0 0 10px rgba(56, 189, 248, 0.6));
+}
+nav a {
+  color: var(--text); text-decoration: none;
+  margin: 0 8px; font-size: 0.9rem;
+  transition: color .2s, text-shadow .2s;
+}
+nav a:hover { color: var(--yellow); text-shadow: 0 0 15px var(--yellow); }
+.top-btns { display:flex; gap:8px; flex-wrap:wrap; }
+.theme-btn, .domain-btn, .music-btn {
+  color: white; border: none;
+  padding: 8px 14px; border-radius: 30px;
+  cursor: pointer; font-family: inherit;
+  font-size: 0.82rem; font-weight:bold;
+  transition: transform .2s, box-shadow .2s;
+}
+.theme-btn { background: linear-gradient(90deg, var(--blue), var(--cyan)); box-shadow: 0 0 12px rgba(56,189,248,.5); }
+.domain-btn { background: linear-gradient(90deg, #6366f1, var(--yellow)); color:#050818; box-shadow: 0 0 16px rgba(253,224,71,.6); }
+.music-btn { background: rgba(255,255,255,.12); border:1px solid var(--border); color:var(--text); }
+.theme-btn:hover, .domain-btn:hover, .music-btn:hover { transform: scale(1.05); }
+
+.hero {
+  position: relative; z-index: 1;
+  min-height: 78vh;
+  display: flex; flex-direction: column;
+  justify-content: center; align-items: center;
+  text-align: center; padding: 36px 20px;
+}
+.hero .jp {
+  font-size: 4rem; font-weight: bold;
+  background: linear-gradient(90deg, var(--blue), var(--yellow), var(--cyan));
+  -webkit-background-clip: text; -webkit-text-fill-color: transparent;
+  background-clip: text; letter-spacing: 8px;
+  animation: glow 3s ease-in-out infinite;
+}
+@keyframes glow {
+  0%,100% { filter: drop-shadow(0 0 25px rgba(56,189,248,.8)); }
+  50% { filter: drop-shadow(0 0 45px rgba(253,224,71,.9)); }
+}
+.hero h1 { font-size: 2rem; margin: 14px 0; text-shadow: 0 0 20px rgba(56,189,248,.5); min-height: 2.6rem; }
+.hero p { color: var(--muted); max-width: 620px; font-size: 1.05rem; }
+.btn {
+  display: inline-block; margin-top: 20px;
+  padding: 13px 30px;
+  background: linear-gradient(90deg, var(--blue), var(--cyan));
+  color: white; text-decoration: none;
+  border: none; border-radius: 30px;
+  font-family: inherit; font-size: 1rem; font-weight: bold;
+  cursor: pointer;
+  box-shadow: 0 0 22px rgba(56,189,248,.6);
+  transition: transform .2s, box-shadow .2s;
+}
+.btn:hover { transform: translateY(-3px); box-shadow: 0 0 38px rgba(253,224,71,.8); }
+
+.quote-box {
+  margin-top: 18px; max-width: 560px; min-height: 48px;
+  padding: 10px 18px; border-radius: 14px;
+  background: rgba(15,25,55,.6); border: 1px dashed var(--border);
+  color: var(--yellow); font-size: .92rem;
+}
+
+section.content {
+  position: relative; z-index: 1;
+  max-width: 1200px; margin: 0 auto; padding: 56px 20px;
+}
+.section-title {
+  text-align: center; font-size: 2rem; margin-bottom: 10px;
+  background: linear-gradient(90deg, var(--blue), var(--yellow), var(--cyan));
+  -webkit-background-clip: text; -webkit-text-fill-color: transparent;
+  background-clip: text; filter: drop-shadow(0 0 15px rgba(56,189,248,.5));
+}
+.section-sub { text-align: center; color: var(--muted); margin-bottom: 28px; }
+
+.search-box {
+  display:flex; max-width:420px; margin:0 auto 24px; gap:8px;
+}
+.search-box input {
+  flex:1; padding:10px 14px; border-radius:12px;
+  border:1px solid var(--border); background:var(--card); color:var(--text); outline:none;
+}
+
+.char-grid {
+  display: grid; grid-template-columns: repeat(auto-fit, minmax(165px, 1fr)); gap: 18px;
+}
+.char-card {
+  background: var(--card); border: 1px solid var(--border);
+  border-radius: 16px; overflow: hidden; text-align: center;
+  padding: 16px; backdrop-filter: blur(10px);
+  transition: transform .3s, box-shadow .3s, border-color .3s;
+  cursor: pointer;
+}
+.char-card:hover, .char-card:focus {
+  transform: translateY(-8px) scale(1.03);
+  box-shadow: 0 0 30px rgba(56,189,248,.6); border-color: var(--yellow);
+}
+.char-card img {
+  width: 125px; height: 125px; border-radius: 50%;
+  object-fit: cover; border: 3px solid var(--cyan);
+  box-shadow: 0 0 20px rgba(34,211,238,.7);
+  margin-bottom: 10px; transition: border-color .3s;
+}
+.char-card:hover img { border-color: var(--yellow); }
+.char-card h3 { font-size: .95rem; margin-bottom: 4px; color: white; }
+body.light .char-card h3 { color:#0a1a2e; }
+.char-card p { font-size: .78rem; color: var(--muted); }
+
+.anime-grid {
+  display: grid; grid-template-columns: repeat(auto-fill, minmax(195px, 1fr)); gap: 18px;
+}
+.anime-card {
+  background: var(--card); border: 1px solid var(--border);
+  border-radius: 16px; overflow: hidden;
+  backdrop-filter: blur(10px);
+  transition: transform .3s, box-shadow .3s, border-color .3s;
+}
+.anime-card:hover {
+  transform: translateY(-8px) scale(1.02);
+  box-shadow: 0 0 30px rgba(253,224,71,.5); border-color: var(--yellow);
+}
+.anime-card img { width: 100%; height: 250px; object-fit: cover; display: block; transition: transform .4s; }
+.anime-card:hover img { transform: scale(1.08); }
+.anime-info { padding: 14px; }
+.anime-info h3 { font-size: .93rem; margin-bottom: 8px; color: white; }
+body.light .anime-info h3 { color:#0a1a2e; }
+.anime-meta { display: flex; justify-content: space-between; font-size: .78rem; color: var(--muted); }
+.anime-score { color: var(--yellow); font-weight: bold; text-shadow: 0 0 10px var(--yellow); }
+
+.video-grid {
+  display: grid; grid-template-columns: repeat(auto-fit, minmax(290px, 1fr)); gap: 20px;
+}
+.video-card {
+  background: var(--card); border: 1px solid var(--border);
+  border-radius: 16px; overflow: hidden; padding: 18px;
+  text-align: center; transition: transform .3s, box-shadow .3s;
+}
+.video-card:hover { transform: translateY(-6px); box-shadow: 0 0 30px rgba(34,211,238,.5); }
+.video-card video { width: 100%; aspect-ratio: 16/9; border-radius: 10px; display: block; background: #000; }
+.video-info { padding-top: 10px; }
+.video-info h3 { font-size: .98rem; margin-bottom: 4px; color: white; }
+body.light .video-info h3 { color:#0a1a2e; }
+.video-info p { color: var(--muted); font-size: .82rem; }
+
+.gallery {
+  display: grid; grid-template-columns: repeat(auto-fit, minmax(195px, 1fr)); gap: 15px;
+}
+.gallery-item {
+  position: relative; border-radius: 16px; overflow: hidden;
+  aspect-ratio: 1; cursor: pointer; border: 1px solid var(--border);
+}
+.gallery-item img { width: 100%; height: 100%; object-fit: cover; transition: transform .5s; }
+.gallery-item:hover img { transform: scale(1.15) rotate(2deg); }
+.gallery-item::after {
+  content: '🔍'; position: absolute; inset: 0;
+  display:flex; align-items:center; justify-content:center; font-size:2rem;
+  background: rgba(5,8,24,.45); opacity: 0; transition: opacity .3s;
+}
+.gallery-item:hover::after { opacity: 1; }
+
+/* Poll */
+.poll-box {
+  max-width: 720px; margin: 0 auto; background: var(--card);
+  border: 1px solid var(--border); border-radius: 20px; padding: 22px;
+}
+.poll-options { display: grid; grid-template-columns: repeat(auto-fit, minmax(140px,1fr)); gap: 10px; margin-bottom: 18px; }
+.poll-btn {
+  padding: 10px; border-radius: 12px; border: 1px solid var(--border);
+  background: rgba(56,189,248,.12); color: var(--text); cursor: pointer; font-family: inherit; font-weight:bold;
+  transition: transform .2s, background .2s;
+}
+.poll-btn:hover { transform: translateY(-2px); background: var(--blue); color:#fff; }
+.poll-results { display: flex; flex-direction: column; gap: 10px; }
+.poll-row { font-size: .88rem; }
+.poll-bar-bg { height: 10px; background: rgba(255,255,255,.1); border-radius: 10px; overflow: hidden; margin-top:4px; }
+.poll-bar-fill { height: 100%; background: linear-gradient(90deg, var(--blue), var(--yellow)); border-radius:10px; transition: width .5s ease; }
+
+/* Game */
+.game-box {
+  background: var(--card); border: 1px solid var(--border);
+  border-radius: 20px; padding: 22px; backdrop-filter: blur(10px);
+  max-width: 800px; margin: 0 auto;
+}
+.game-stats { display: flex; justify-content: space-between; margin-bottom: 14px; font-size: 1.05rem; font-weight: bold; }
+.game-stats span { color: var(--yellow); text-shadow: 0 0 15px var(--yellow); }
+#gameArea {
+  position: relative; height: 380px; background: rgba(5,8,24,.6);
+  border-radius: 16px; border: 2px dashed var(--border); overflow: hidden; cursor: crosshair;
+}
+body.light #gameArea { background: rgba(255,255,255,.65); }
+.game-star {
+  position: absolute; font-size: 2rem; cursor: pointer; user-select: none;
+  filter: drop-shadow(0 0 15px var(--yellow)); animation: popIn .3s ease;
+}
+@keyframes popIn { from { transform: scale(0); opacity:0; } to { transform: scale(1); opacity:1; } }
+.game-start-screen {
+  display: flex; flex-direction: column; align-items: center; justify-content: center;
+  height: 100%; gap: 14px; color: var(--muted);
+}
+
+/* Comments */
+.comments-box { max-width: 800px; margin: 0 auto; }
+.comment-form { display: flex; flex-direction: column; gap: 10px; margin-bottom: 22px; }
+.comment-form input, .comment-form textarea {
+  padding: 12px 15px; border-radius: 12px; border: 1px solid var(--border);
+  background: rgba(5,8,24,.6); color: var(--text); font-family: inherit; font-size: .94rem; outline: none;
+}
+body.light .comment-form input, body.light .comment-form textarea { background: rgba(255,255,255,.75); }
+.comment-form textarea { min-height: 85px; resize: vertical; }
+.comment-form button {
+  align-self: flex-end; padding: 11px 26px; background: linear-gradient(90deg, var(--blue), var(--cyan));
+  color: white; border: none; border-radius: 30px; cursor: pointer; font-family: inherit; font-weight: bold;
+}
+#commentsList { display: flex; flex-direction: column; gap: 12px; }
+.comment-item { background: var(--card); border: 1px solid var(--border); border-radius: 12px; padding: 15px; }
+.comment-head { display: flex; justify-content: space-between; margin-bottom: 6px; font-size: .82rem; }
+.comment-head strong { color: var(--cyan); }
+.comment-head span { color: var(--muted); }
+
+footer {
+  position: relative; z-index: 1; text-align: center; padding: 36px 20px;
+  color: var(--muted); border-top: 1px solid var(--border); margin-top: 36px;
+}
+footer strong { color: var(--yellow); text-shadow: 0 0 10px var(--yellow); }
+
+/* Modals */
+.modal-overlay {
+  position: fixed; inset: 0; z-index: 500;
+  background: rgba(2, 6, 20, 0.88);
+  backdrop-filter: blur(10px);
+  display: none; align-items: center; justify-content: center;
+  padding: 18px;
+}
+.modal-overlay.open { display: flex; }
+.modal-box {
+  background: #0b142d; border: 1px solid var(--cyan);
+  border-radius: 20px; max-width: 520px; width: 100%;
+  padding: 22px; color: #e8f4ff; max-height: 90vh; overflow-y: auto;
+  box-shadow: 0 0 40px rgba(56,189,248,.45);
+  position: relative;
+}
+.modal-close {
+  position: absolute; top: 12px; left: 12px;
+  background: rgba(255,255,255,.12); color: #fff; border: none;
+  width: 34px; height: 34px; border-radius: 50%; cursor: pointer; font-size: 1rem;
+}
+.char-modal-top { display: flex; gap: 16px; align-items: center; margin-bottom: 16px; }
+.char-modal-top img { width: 95px; height: 95px; border-radius: 50%; object-fit: cover; border: 3px solid var(--yellow); }
+.char-modal-top h3 { color: var(--yellow); font-size: 1.15rem; }
+.stat-row { margin-bottom: 10px; font-size: .85rem; }
+.stat-row .lbl { display: flex; justify-content: space-between; margin-bottom: 4px; }
+.stat-bg { height: 9px; background: rgba(255,255,255,.12); border-radius: 10px; overflow: hidden; }
+.stat-fill { height: 100%; border-radius: 10px; background: linear-gradient(90deg, var(--blue), var(--cyan), var(--yellow)); transition: width .7s ease; }
+
+.lightbox-img { width: 100%; max-height: 68vh; object-fit: contain; border-radius: 12px; }
+.lightbox-nav { display:flex; justify-content:space-between; margin-top:14px; }
+.lightbox-nav button { flex:1; margin:0 6px; padding:10px; border-radius:12px; border:1px solid var(--border); background:rgba(56,189,248,.15); color:#fff; cursor:pointer; font-family:inherit; }
+
+/* Domain Expansion Overlay */
+#domainOverlay {
+  position: fixed; inset: 0; z-index: 9998;
+  display: none; align-items: center; justify-content: center;
+  text-align: center; overflow: hidden;
+  background: radial-gradient(circle at center, rgba(56,189,248,.35), #02040f 70%);
+  backdrop-filter: blur(6px);
+  cursor: pointer;
+}
+#domainOverlay.active { display: flex; animation: domainPulse 1s ease-in-out infinite alternate; }
+@keyframes domainPulse {
+  from { box-shadow: inset 0 0 120px rgba(56,189,248,.55); }
+  to { box-shadow: inset 0 0 220px rgba(253,224,71,.75); }
+}
+.domain-content { position: relative; z-index: 2; padding: 24px; }
+.domain-ring {
+  position: absolute; border-radius: 50%; border: 3px solid var(--cyan);
+  left: 50%; top: 50%; transform: translate(-50%,-50%);
+  animation: ringExpand 3s linear infinite; opacity: .7;
+}
+@keyframes ringExpand {
+  0% { width: 40px; height: 40px; opacity: 1; border-color: var(--yellow); }
+  100% { width: 900px; height: 900px; opacity: 0; border-color: var(--cyan); }
+}
+.domain-title { font-size: 2.2rem; font-weight:bold; color: var(--yellow); text-shadow: 0 0 25px var(--cyan); }
+.domain-sub { font-size: 1.1rem; color: #fff; margin-top: 8px; letter-spacing: 2px; }
+
+/* Back to top */
+#backTop {
+  position: fixed; bottom: 18px; left: 18px; z-index: 150;
+  width: 44px; height: 44px; border-radius: 50%;
+  border: 1px solid var(--cyan); background: rgba(5,8,24,.85);
+  color: var(--cyan); font-size: 1.2rem; cursor: pointer;
+  display: none; align-items: center; justify-content: center;
+  box-shadow: 0 0 18px rgba(34,211,238,.5);
+}
+#backTop.show { display: flex; }
+
+@media (max-width: 600px) {
+  .hero .jp { font-size: 2.5rem; letter-spacing: 4px; }
+  .hero h1 { font-size: 1.35rem; }
+  .section-title { font-size: 1.5rem; }
+  nav { display: none; }
+  #gameArea { height: 280px; }
+}
+</style>
+</head>
+<body>
+
+<div id="scrollBar"></div>
+<canvas id="stars"></canvas>
+<canvas id="fxCanvas"></canvas>
+
+<!-- Domain Expansion Overlay -->
+<div id="domainOverlay" onclick="closeDomain()">
+  <div class="domain-ring"></div>
+  <div class="domain-ring" style="animation-delay:1s"></div>
+  <div class="domain-ring" style="animation-delay:2s"></div>
+  <div class="domain-content">
+    <div class="domain-title">領域展開 ✨</div>
+    <div class="domain-sub">قلمرو بی‌نهایت — Unlimited Void 🗿💥</div>
+    <p style="margin-top:14px;color:#8aa8c7;font-size:.85rem">برای خروج کلیک کن</p>
+  </div>
+</div>
+
+<!-- Character Modal -->
+<div class="modal-overlay" id="charModal" onclick="if(event.target===this)closeCharModal()">
+  <div class="modal-box">
+    <button class="modal-close" onclick="closeCharModal()">✕</button>
+    <div id="charModalContent"></div>
+  </div>
+</div>
+
+<!-- Gallery Lightbox -->
+<div class="modal-overlay" id="lightbox" onclick="if(event.target===this)closeLightbox()">
+  <div class="modal-box" style="max-width:640px;text-align:center;">
+    <button class="modal-close" onclick="closeLightbox()">✕</button>
+    <img id="lightboxImg" class="lightbox-img" src="" alt="">
+    <p id="lightboxCaption" style="margin-top:10px;color:var(--yellow);font-weight:bold"></p>
+    <div class="lightbox-nav">
+      <button onclick="prevLightbox()">◀ قبلی</button>
+      <button onclick="nextLightbox()">بعدی ▶</button>
+    </div>
+  </div>
+</div>
+
+<header>
+  <div class="logo">🌟 دنیای انیمه</div>
+  <nav>
+    <a href="#characters">شخصیت‌ها</a>
+    <a href="#anime">انیمه‌ها</a>
+    <a href="#videos">ویدئوها</a>
+    <a href="#gallery">گالری</a>
+    <a href="#poll">نظرسنجی</a>
+    <a href="#game">بازی</a>
+    <a href="#comments">نظرات</a>
+  </nav>
+  <div class="top-btns">
+    <button class="domain-btn" onclick="openDomain()">🔮 قلمرو</button>
+    <button class="music-btn" onclick="toggleMusic()" id="musicBtn">🎵 موسیقی</button>
+    <button class="theme-btn" onclick="toggleTheme()">🌙 حالت شب</button>
+  </div>
+</header>
+
+<div class="hero">
+  <div class="jp">アニメ</div>
+  <h1 id="typewriter">به دنیای انیمه خوش آمدید ✨</h1>
+  <p>شخصیت‌های افسانه‌ای، گالری، ویدئوها، بازی، نظرسنجی زنده و قلمرو بی‌نهایت گوجو!</p>
+  <a href="#characters" class="btn">🚀 شروع کاوش</a>
+  <div class="quote-box" id="randomQuote">«نه، من می‌برم.» — گوجو ساتورو 🗿</div>
+  <button class="music-btn" style="margin-top:8px;" onclick="newQuote()">🔄 جمله حماسی جدید</button>
+</div>
+
+<section class="content" id="characters">
+  <h2 class="section-title">🎌 شخصیت‌های محبوب</h2>
+  <p class="section-sub">روی هر شخصیت بزن تا کارت قدرت و مشخصاتش باز بشه 👇</p>
+  <div class="search-box">
+    <input id="charSearch" placeholder="جستجوی شخصیت..." oninput="filterCharacters()">
+  </div>
+  <div class="char-grid" id="charGrid"></div>
+</section>
+
+<section class="content" id="anime">
+  <h2 class="section-title">🔥 انیمه‌های برتر</h2>
+  <p class="section-sub">انیمه‌های افسانه‌ای این شخصیت‌ها</p>
+  <div class="anime-grid">
+    <div class="anime-card">
+      <img src="7.jpg" alt="جوجوتسو کایسن" loading="lazy">
+      <div class="anime-info"><h3>Jujutsu Kaisen</h3><div class="anime-meta"><span class="anime-score">⭐ 9.8</span><span>📺 47 قسمت</span></div></div>
+    </div>
+    <div class="anime-card">
+      <img src="1.jpg" alt="ناروتو" loading="lazy">
+      <div class="anime-info"><h3>Naruto Shippuden</h3><div class="anime-meta"><span class="anime-score">⭐ 9.5</span><span>📺 500 قسمت</span></div></div>
+    </div>
+    <div class="anime-card">
+      <img src="3.jpg" alt="وان‌پیس" loading="lazy">
+      <div class="anime-info"><h3>One Piece</h3><div class="anime-meta"><span class="anime-score">⭐ 9.7</span><span>📺 1100+ قسمت</span></div></div>
+    </div>
+    <div class="anime-card">
+      <img src="2.jpg" alt="سولو لولینگ" loading="lazy">
+      <div class="anime-info"><h3>Solo Leveling</h3><div class="anime-meta"><span class="anime-score">⭐ 9.4</span><span>📺 25+ قسمت</span></div></div>
+    </div>
+    <div class="anime-card">
+      <img src="4.jpg" alt="بلچ" loading="lazy">
+      <div class="anime-info"><h3>Bleach</h3><div class="anime-meta"><span class="anime-score">⭐ 9.3</span><span>📺 400+ قسمت</span></div></div>
+    </div>
+  </div>
+</section>
+
+<section class="content" id="videos">
+  <h2 class="section-title">🎬 ویدئوها</h2>
+  <p class="section-sub">صحنه‌های حماسی انیمه</p>
+  <div class="video-grid">
+    <div class="video-card"><video controls preload="metadata" playsinline><source src="1.mp4" type="video/mp4"></video><div class="video-info"><h3>🎥 صحنه حماسی ۱</h3><p>ویدئوی انیمه</p></div></div>
+    <div class="video-card"><video controls preload="metadata" playsinline><source src="2.mp4" type="video/mp4"></video><div class="video-info"><h3>🎥 صحنه حماسی ۲</h3><p>ویدئوی انیمه</p></div></div>
+    <div class="video-card"><video controls preload="metadata" playsinline><source src="3.mp4" type="video/mp4"></video><div class="video-info"><h3>🎥 صحنه حماسی ۳</h3><p>ویدئوی انیمه</p></div></div>
+    <div class="video-card"><video controls preload="metadata" playsinline><source src="4.mp4" type="video/mp4"></video><div class="video-info"><h3>🎥 صحنه حماسی ۴</h3><p>ویدئوی انیمه</p></div></div>
+    <div class="video-card"><video controls preload="metadata" playsinline><source src="5.mp4" type="video/mp4"></video><div class="video-info"><h3>🎥 صحنه حماسی ۵</h3><p>ویدئوی انیمه</p></div></div>
+    <div class="video-card"><video controls preload="metadata" playsinline><source src="6.mp4" type="video/mp4"></video><div class="video-info"><h3>🎥 صحنه حماسی ۶</h3><p>ویدئوی انیمه</p></div></div>
+    <div class="video-card"><video controls preload="metadata" playsinline><source src="7.mp4" type="video/mp4"></video><div class="video-info"><h3>🎥 صحنه حماسی ۷</h3><p>ویدئوی انیمه</p></div></div>
+    <div class="video-card"><video controls preload="metadata" playsinline><source src="8.mp4" type="video/mp4"></video><div class="video-info"><h3>🎥 صحنه حماسی ۸</h3><p>ویدئوی انیمه</p></div></div>
+  </div>
+</section>
+
+<section class="content" id="gallery">
+  <h2 class="section-title">🖼️ گالری تصاویر</h2>
+  <p class="section-sub">روی هر عکس بزن تا تمام‌صفحه باز بشه</p>
+  <div class="gallery" id="galleryGrid"></div>
+</section>
+
+<section class="content" id="poll">
+  <h2 class="section-title">🗳️ نظرسنجی قوی‌ترین شخصیت</h2>
+  <p class="section-sub">رأی بده و نتیجه زنده رو ببین (ذخیره خودکار)</p>
+  <div class="poll-box">
+    <div class="poll-options" id="pollOptions"></div>
+    <div class="poll-results" id="pollResults"></div>
+  </div>
+</section>
+
+<section class="content" id="game">
+  <h2 class="section-title">⭐ بازی Star Catcher</h2>
+  <p class="section-sub">ستاره‌ها رو سریع بگیر! تو ۳۰ ثانیه چقدر می‌تونی امتیاز بگیری؟</p>
+  <div class="game-box">
+    <div class="game-stats">
+      <div>⭐ امتیاز: <span id="score">۰</span></div>
+      <div>⏱️ زمان: <span id="timer">۳۰</span></div>
+    </div>
+    <div id="gameArea">
+      <div class="game-start-screen" id="startScreen">
+        <p>آماده‌ای؟ 🚀</p>
+        <button class="btn" onclick="startGame()">▶ شروع بازی</button>
+      </div>
+    </div>
+  </div>
+</section>
+
+<section class="content" id="comments">
+  <h2 class="section-title">💬 نظرات شما</h2>
+  <p class="section-sub">نظرت رو بنویس (در مرورگر خودت ذخیره می‌شه)</p>
+  <div class="comments-box">
+    <div class="comment-form">
+      <input id="commentName" placeholder="اسمت چیه؟">
+      <textarea id="commentText" placeholder="نظرت راجع به سایت چیه؟ 🗿✨"></textarea>
+      <button onclick="addComment()">📨 ارسال نظر</button>
+    </div>
+    <div id="commentsList"></div>
+  </div>
+</section>
+
+<footer>
+  ساخته شده با 💙 توسط <strong>دانش‌آموز پایه هشتم</strong> 🗿✨
+</footer>
+
+<button id="backTop" onclick="window.scrollTo({top:0,behavior:'smooth'})">↑</button>
+
+<script>
+// ================== داده‌های شخصیت‌ها و عکس‌ها ==================
+const characters = [
+  { id:1, name:'Madara Uchiha', fa:'مادارا اوچیها', anime:'ناروتو 🌀', quote:'بیدار شو تا رویاهات رو ببینی...', power:98, speed:92, energy:96, tech:95, img:'1.jpg' },
+  { id:2, name:'Sung Jinwoo', fa:'سونگ جین‌وو', anime:'سولو لولینگ 👑', quote:'سایه‌ها، برخیزید!', power:97, speed:95, energy:99, tech:93, img:'2.jpg' },
+  { id:3, name:'Monkey D. Luffy', fa:'لوفی', anime:'وان‌پیس 👒', quote:'من پادشاه دزدان دریایی می‌شم!', power:96, speed:90, energy:94, tech:88, img:'3.jpg' },
+  { id:4, name:'Ichigo Kurosaki', fa:'ایچیگو کوروساکی', anime:'بلچ ⚔️', quote:'من از همه محافظت می‌کنم!', power:94, speed:93, energy:95, tech:89, img:'4.jpg' },
+  { id:5, name:'Sosuke Aizen', fa:'آیزن', anime:'بلچ 🦋', quote:'از لحظه تولد، هیچ‌کس بالاتر از من نبوده.', power:93, speed:91, energy:92, tech:99, img:'5.jpg' },
+  { id:6, name:'Roronoa Zoro', fa:'زورو', anime:'وان‌پیس 🗡️', quote:'هیچ‌وقت پشتم رو به دشمن نمی‌کنم.', power:95, speed:89, energy:90, tech:96, img:'6.jpg' },
+  { id:7, name:'Satoru Gojo', fa:'گوجو ساتورو', anime:'جوجوتسو کایسن 👁️', quote:'نه، من می‌برم.', power:100, speed:100, energy:100, tech:100, img:'7.jpg' },
+  { id:8, name:'Toji Fushiguro', fa:'توجی فوشیگورو', anime:'جوجوتسو کایسن 🗡️', quote:'بهترین شکارچی بدون انرژی لعنتی.', power:91, speed:96, energy:75, tech:94, img:'8.jpg' }
+];
+
+const quotes = [
+  '«نه، من می‌برم.» — گوجو ساتورو 🗿',
+  '«سایه‌ها، برخیزید!» — سونگ جین‌وو 👑',
+  '«من پادشاه دزدان دریایی می‌شم!» — لوفی 👒',
+  '«از لحظه تولد، هیچ‌کس بالاتر از من نبوده.» — آیزن 🦋',
+  '«بیدار شو تا رویاهات رو ببینی...» — مادارا 🌀',
+  '«هیچ‌وقت پشتم رو به دشمن نمی‌کنم.» — زورو 🗡️'
+];
+
+function newQuote() {
+  document.getElementById('randomQuote').textContent = quotes[Math.floor(Math.random()*quotes.length)];
+  beep(700, 0.08);
+}
+
+// ================== ساخت کارت شخصیت‌ها و گالری ==================
+const charGrid = document.getElementById('charGrid');
+const galleryGrid = document.getElementById('galleryGrid');
+
+function renderCharacters(filter='') {
+  charGrid.innerHTML = '';
+  characters.filter(c => c.name.toLowerCase().includes(filter.toLowerCase()) || c.fa.includes(filter) || c.anime.includes(filter))
+  .forEach(c => {
+    const div = document.createElement('div');
+    div.className = 'char-card';
+    div.tabIndex = 0;
+    div.innerHTML = `
+      <img src="${c.img}" alt="${c.name}" loading="lazy">
+      <h3>${c.name}</h3>
+      <p>${c.fa} • ${c.anime}</p>
+    `;
+    div.onclick = () => openCharModal(c.id);
+    charGrid.appendChild(div);
+  });
+}
+function filterCharacters() {
+  renderCharacters(document.getElementById('charSearch').value.trim());
+}
+renderCharacters();
+
+galleryGrid.innerHTML = characters.map(c => `
+  <div class="gallery-item" onclick="openLightbox(${c.id-1})">
+    <img src="${c.img}" alt="${c.fa}" loading="lazy">
+  </div>
+`).join('');
+
+// ================== مودال شخصیت ==================
+function openCharModal(id) {
+  const c = characters.find(x => x.id === id);
+  if (!c) return;
+  document.getElementById('charModalContent').innerHTML = `
+    <div class="char-modal-top">
+      <img src="${c.img}" alt="${c.name}">
+      <div>
+        <h3>${c.name}</h3>
+        <div style="color:var(--cyan);font-size:.88rem">${c.fa} • ${c.anime}</div>
+      </div>
+    </div>
+    <p style="color:var(--yellow);font-style:italic;margin-bottom:14px">${c.quote}</p>
+    <div class="stat-row"><div class="lbl"><span>⚔️ قدرت</span><span>${c.power}%</span></div><div class="stat-bg"><div class="stat-fill" style="width:${c.power}%"></div></div></div>
+    <div class="stat-row"><div class="lbl"><span>⚡ سرعت</span><span>${c.speed}%</span></div><div class="stat-bg"><div class="stat-fill" style="width:${c.speed}%"></div></div></div>
+    <div class="stat-row"><div class="lbl"><span>🔋 انرژی</span><span>${c.energy}%</span></div><div class="stat-bg"><div class="stat-fill" style="width:${c.energy}%"></div></div></div>
+    <div class="stat-row"><div class="lbl"><span>🧠 تکنیک</span><span>${c.tech}%</span></div><div class="stat-bg"><div class="stat-fill" style="width:${c.tech}%"></div></div></div>
+  `;
+  document.getElementById('charModal').classList.add('open');
+  beep(850, 0.08);
+}
+function closeCharModal() {
+  document.getElementById('charModal').classList.remove('open');
+}
+
+// ================== گالری تمام‌صفحه ==================
+let lightboxIndex = 0;
+function openLightbox(i) {
+  lightboxIndex = (i + characters.length) % characters.length;
+  const c = characters[lightboxIndex];
+  document.getElementById('lightboxImg').src = c.img;
+  document.getElementById('lightboxCaption').textContent = `${c.name} — ${c.fa}`;
+  document.getElementById('lightbox').classList.add('open');
+}
+function closeLightbox() {
+  document.getElementById('lightbox').classList.remove('open');
+}
+function prevLightbox() { openLightbox(lightboxIndex - 1); }
+function nextLightbox() { openLightbox(lightboxIndex + 1); }
+
+// ================== نظرسنجی زنده ==================
+const pollStoreKey = 'animePollVotes';
+let pollVotes = JSON.parse(localStorage.getItem(pollStoreKey) || '{}');
+const pollCandidates = [
+  { id:7, label:'گوجو ساتورو 👁️' },
+  { id:1, label:'مادارا 🌀' },
+  { id:2, label:'سنگ جین‌وو 👑' },
+  { id:6, label:'زورو 🗡️' },
+  { id:5, label:'آیزن 🦋' }
+];
+
+function renderPoll() {
+  const opts = document.getElementById('pollOptions');
+  const res = document.getElementById('pollResults');
+  opts.innerHTML = pollCandidates.map(p => `<button class="poll-btn" onclick="votePoll(${p.id})">${p.label}</button>`).join('');
+  const total = pollCandidates.reduce((s,p) => s + (pollVotes[p.id] || 0), 0);
+  res.innerHTML = pollCandidates.map(p => {
+    const v = pollVotes[p.id] || 0;
+    const pct = total ? Math.round((v / total) * 100) : 0;
+    return `<div class="poll-row">
+      <div style="display:flex;justify-content:space-between"><span>${p.label}</span><span>${pct}% (${v} رأی)</span></div>
+      <div class="poll-bar-bg"><div class="poll-bar-fill" style="width:${pct}%"></div></div>
+    </div>`;
+  }).join('') + `<p style="text-align:center;color:var(--muted);font-size:.8rem;margin-top:6px">مجموع آرا: ${total}</p>`;
+}
+function votePoll(id) {
+  pollVotes[id] = (pollVotes[id] || 0) + 1;
+  localStorage.setItem(pollStoreKey, JSON.stringify(pollVotes));
+  renderPoll();
+  beep(980, 0.08);
+}
+renderPoll();
+
+// ================== قلمرو بی‌نهایت (Domain Expansion) ==================
+let domainAudioCtx = null;
+function openDomain() {
+  const ov = document.getElementById('domainOverlay');
+  ov.classList.add('active');
+  try {
+    const ac = new (window.AudioContext || window.webkitAudioContext)();
+    const osc = ac.createOscillator();
+    const gain = ac.createGain();
+    osc.type = 'sawtooth';
+    osc.frequency.setValueAtTime(110, ac.currentTime);
+    osc.frequency.exponentialRampToValueAtTime(55, ac.currentTime + 1.2);
+    gain.gain.setValueAtTime(0.12, ac.currentTime);
+    gain.gain.exponentialRampToValueAtTime(0.001, ac.currentTime + 1.4);
+    osc.connect(gain); gain.connect(ac.destination);
+    osc.start(); osc.stop(ac.currentTime + 1.4);
+  } catch(e) {}
+  setTimeout(() => { if (ov.classList.contains('active')) ov.classList.remove('active'); }, 5500);
+}
+function closeDomain() {
+  document.getElementById('domainOverlay').classList.remove('active');
+}
+
+// ================== موسیقی سایبری با Web Audio (بدون فایل) ==================
+let musicOn = false, musicTimer = null, musicCtx = null;
+const melodyNotes = [220, 277.18, 329.63, 440, 329.63, 277.18, 246.94, 329.63];
+let noteIdx = 0;
+
+function toggleMusic() {
+  musicOn = !musicOn;
+  const btn = document.getElementById('musicBtn');
+  if (musicOn) {
+    btn.textContent = '⏹ توقف موسیقی';
+    if (!musicCtx) musicCtx = new (window.AudioContext || window.webkitAudioContext)();
+    musicTimer = setInterval(playMelodyNote, 420);
+    playMelodyNote();
+  } else {
+    btn.textContent = '🎵 موسیقی';
+    clearInterval(musicTimer);
+  }
+}
+function playMelodyNote() {
+  if (!musicOn || !musicCtx) return;
+  const freq = melodyNotes[noteIdx % melodyNotes.length];
+  noteIdx++;
+  try {
+    const osc = musicCtx.createOscillator();
+    const gain = musicCtx.createGain();
+    osc.type = 'triangle';
+    osc.frequency.value = freq;
+    gain.gain.setValueAtTime(0.05, musicCtx.currentTime);
+    gain.gain.exponentialRampToValueAtTime(0.001, musicCtx.currentTime + 0.35);
+    osc.connect(gain); gain.connect(musicCtx.destination);
+    osc.start(); osc.stop(musicCtx.currentTime + 0.36);
+  } catch(e) {}
+}
+
+// ================== افکت موج کلیک و ذرات پس‌زمینه ==================
+const starsCanvas = document.getElementById('stars');
+const sCtx = starsCanvas.getContext('2d');
+const fxCtx = document.getElementById('fxCanvas').getContext('2d');
+let stars = [], shockwaves = [], sparks = [];
+
+function resizeAll() {
+  starsCanvas.width = innerWidth; starsCanvas.height = innerHeight;
+  document.getElementById('fxCanvas').width = innerWidth;
+  document.getElementById('fxCanvas').height = innerHeight;
+  initStars();
+}
+function initStars() {
+  stars = [];
+  const count = Math.floor((innerWidth * innerHeight) / 9000);
+  const colors = ['#38bdf8','#fde047','#22d3ee'];
+  for (let i=0;i<count;i++) {
+    stars.push({
+      x: Math.random()*innerWidth, y: Math.random()*innerHeight,
+      r: Math.random()*1.5+0.3, opacity: Math.random(),
+      speed: Math.random()*0.02+0.005, dir: Math.random()>0.5?1:-1,
+      color: colors[Math.floor(Math.random()*3)]
+    });
+  }
+}
+function drawStars() {
+  sCtx.clearRect(0,0,starsCanvas.width,starsCanvas.height);
+  stars.forEach(s => {
+    s.opacity += s.speed * s.dir;
+    if (s.opacity >= 1) { s.opacity = 1; s.dir = -1; }
+    if (s.opacity <= 0.1) { s.opacity = 0.1; s.dir = 1; }
+    sCtx.beginPath();
+    sCtx.arc(s.x, s.y, s.r, 0, Math.PI*2);
+    sCtx.fillStyle = s.color;
+    sCtx.globalAlpha = s.opacity;
+    sCtx.shadowBlur = 10; sCtx.shadowColor = s.color;
+    sCtx.fill();
+  });
+  sCtx.globalAlpha = 1; sCtx.shadowBlur = 0;
+  requestAnimationFrame(drawStars);
+}
+
+function drawFX() {
+  fxCtx.clearRect(0,0,innerWidth,innerHeight);
+  shockwaves = shockwaves.filter(w => w.r < 180);
+  shockwaves.forEach(w => {
+    w.r += 4;
+    fxCtx.beginPath();
+    fxCtx.arc(w.x, w.y, w.r, 0, Math.PI*2);
+    fxCtx.strokeStyle = w.color;
+    fxCtx.globalAlpha = 1 - w.r/180;
+    fxCtx.lineWidth = 3;
+    fxCtx.stroke();
+  });
+  sparks = sparks.filter(sp => sp.life > 0);
+  sparks.forEach(sp => {
+    sp.x += sp.vx; sp.y += sp.vy; sp.life--;
+    fxCtx.fillStyle = sp.color;
+    fxCtx.globalAlpha = sp.life/25;
+    fxCtx.beginPath(); fxCtx.arc(sp.x, sp.y, sp.r, 0, Math.PI*2); fxCtx.fill();
+  });
+  fxCtx.globalAlpha = 1;
+  requestAnimationFrame(drawFX);
+}
+window.addEventListener('pointerdown', e => {
+  const cols = ['#38bdf8','#fde047','#22d3ee'];
+  const col = cols[Math.floor(Math.random()*cols.length)];
+  shockwaves.push({ x:e.clientX, y:e.clientY, r:4, color:col });
+  for (let i=0;i<8;i++) {
+    const ang = Math.random()*Math.PI*2;
+    sparks.push({
+      x:e.clientX, y:e.clientY,
+      vx:Math.cos(ang)*(Math.random()*3+1),
+      vy:Math.sin(ang)*(Math.random()*3+1),
+      r:Math.random()*2+1, life:25,
+      color: cols[i%3]
+    });
+  }
+});
+
+resizeAll(); drawStars(); drawFX();
+window.addEventListener('resize', resizeAll);
+
+// ================== تایپ متحرک هدر ==================
+const heroTexts = [
+  'به دنیای انیمه خوش آمدید ✨',
+  'قوی‌ترین جادوگر: گوجو ساتورو 🗿',
+  'قلمرو بی‌نهایت رو فعال کن! 🔮💥'
+];
+let htIdx = 0, chIdx = 0, deleting = false;
+function typeLoop() {
+  const el = document.getElementById('typewriter');
+  const full = heroTexts[htIdx];
+  if (!deleting) {
+    el.textContent = full.slice(0, ++chIdx);
+    if (chIdx === full.length) { deleting = true; setTimeout(typeLoop, 1800); return; }
+  } else {
+    el.textContent = full.slice(0, --chIdx);
+    if (chIdx === 0) { deleting = false; htIdx = (htIdx+1)%heroTexts.length; }
+  }
+  setTimeout(typeLoop, deleting ? 35 : 75);
+}
+typeLoop();
+
+// ================== تم شب/روز ==================
+function toggleTheme() {
+  document.body.classList.toggle('light');
+  const isLight = document.body.classList.contains('light');
+  localStorage.setItem('theme', isLight ? 'light' : 'dark');
+  document.querySelector('.theme-btn').textContent = isLight ? '🌙 حالت شب' : '☀️ حالت روز';
+}
+if (localStorage.getItem('theme') === 'light') {
+  document.body.classList.add('light');
+  document.querySelector('.theme-btn').textContent = '🌙 حالت شب';
+}
+
+// ================== بازی Star Catcher ==================
+let gameActive = false, score = 0, timeLeft = 30;
+let spawnInterval, countdownInterval;
+const starEmojis = ['⭐','🌟','✨','💫','🌠'];
+function toPersian(n) { return String(n).replace(/\d/g, d => '۰۱۲۳۴۵۶۷۸۹'[d]); }
+
+function startGame() {
+  score = 0; timeLeft = 30; gameActive = true;
+  document.getElementById('score').textContent = toPersian(0);
+  document.getElementById('timer').textContent = toPersian(30);
+  document.getElementById('gameArea').innerHTML = '';
+  spawnInterval = setInterval(spawnStar, 650);
+  countdownInterval = setInterval(() => {
+    timeLeft--;
+    document.getElementById('timer').textContent = toPersian(timeLeft);
+    if (timeLeft <= 0) endGame();
+  }, 1000);
+}
+function spawnStar() {
+  if (!gameActive) return;
+  const area = document.getElementById('gameArea');
+  const star = document.createElement('div');
+  star.className = 'game-star';
+  star.textContent = starEmojis[Math.floor(Math.random()*starEmojis.length)];
+  star.style.left = (Math.random()*84+5)+'%';
+  star.style.top = (Math.random()*80+5)+'%';
+  star.onclick = (e) => {
+    e.stopPropagation();
+    if (!gameActive) return;
+    score++;
+    document.getElementById('score').textContent = toPersian(score);
+    star.style.transform = 'scale(2)';
+    star.style.opacity = '0';
+    setTimeout(() => star.remove(), 140);
+    beep(1000, 0.05);
+  };
+  area.appendChild(star);
+  setTimeout(() => { if (star.parentNode) star.remove(); }, 1700);
+}
+function endGame() {
+  gameActive = false;
+  clearInterval(spawnInterval); clearInterval(countdownInterval);
+  const msg = score >= 25 ? '🏆 فوق‌العاده!' : score >= 15 ? '🎉 عالی بود!' : score >= 8 ? '👍 خوب بود!' : '😅 دفعه بعد بهتر!';
+  document.getElementById('gameArea').innerHTML = `
+    <div class="game-start-screen">
+      <p style="font-size:1.4rem;color:var(--yellow);text-shadow:0 0 20px var(--yellow)">${msg}</p>
+      <p>امتیاز نهایی: <b style="color:var(--cyan);font-size:1.25rem">${toPersian(score)}</b> ستاره</p>
+      <button class="btn" onclick="startGame()">🔄 دوباره بازی کن</button>
+    </div>
+  `;
+}
+
+// ================== صدا ==================
+function beep(freq, dur) {
+  try {
+    const ac = new (window.AudioContext || window.webkitAudioContext)();
+    const osc = ac.createOscillator();
+    const gain = ac.createGain();
+    osc.frequency.value = freq;
+    osc.connect(gain); gain.connect(ac.destination);
+    gain.gain.setValueAtTime(0.08, ac.currentTime);
+    gain.gain.exponentialRampToValueAtTime(0.001, ac.currentTime + dur);
+    osc.start(); osc.stop(ac.currentTime + dur);
+  } catch(e) {}
+}
+
+// ================== نظرات ==================
+let comments = JSON.parse(localStorage.getItem('comments') || '[]');
+function renderComments() {
+  const list = document.getElementById('commentsList');
+  if (!comments.length) {
+    list.innerHTML = '<p style="text-align:center;color:var(--muted);padding:20px">هنوز نظری نیست. اولین نفر باش! ✨</p>';
+    return;
+  }
+  list.innerHTML = comments.map(c => `
+    <div class="comment-item">
+      <div class="comment-head"><strong>${escapeHtml(c.name)}</strong><span>${c.date}</span></div>
+      <div class="comment-text">${escapeHtml(c.text)}</div>
+    </div>
+  `).join('');
+}
+function escapeHtml(s) {
+  return s.replace(/[&<>"']/g, m => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[m]));
+}
+function addComment() {
+  const name = document.getElementById('commentName').value.trim();
+  const text = document.getElementById('commentText').value.trim();
+  if (!name || !text) { alert('اسم و نظرت رو بنویس! 😊'); return; }
+  comments.unshift({ name, text, date: new Date().toLocaleDateString('fa-IR') });
+  localStorage.setItem('comments', JSON.stringify(comments));
+  document.getElementById('commentName').value = '';
+  document.getElementById('commentText').value = '';
+  renderComments(); beep(900, 0.08);
+}
+renderComments();
+
+// ================== اسکرول پروگرس و بازگشت به بالا ==================
+window.addEventListener('scroll', () => {
+  const sc = document.documentElement.scrollTop;
+  const max = document.documentElement.scrollHeight - document.documentElement.clientHeight;
+  document.getElementById('scrollBar').style.width = (max ? (sc/max)*100 : 0) + '%';
+  document.getElementById('backTop').classList.toggle('show', sc > 350);
+});
+
+// کلید میانبر: تایپ Domain برای باز کردن قلمرو
+let typed = '';
+window.addEventListener('keydown', e => {
+  typed = (typed + e.key.toLowerCase()).slice(-6);
+  if (typed === 'domain') openDomain();
+});
+</script>
+</body>
+</html>
